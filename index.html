@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Розклад платежів - Калькулятор оплати послуг</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-icon {
+            font-size: 64px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #999;
+        }
+
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border-radius: 15px;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-icon {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .result-date {
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-details {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-weight: 600;
+        }
+
+        .error-container {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fee;
+            border-left: 4px solid #e74c3c;
+            border-radius: 10px;
+            display: none;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .error-container.show {
+            display: block;
+        }
+
+        .error-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .error-message {
+            color: #c33;
+            font-weight: 600;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .info-box h3 {
+            color: #2196f3;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .info-box p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+            color: #999;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .result-date {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">💳</div>
+            <h1>Розклад платежів</h1>
+            <p class="subtitle">Калькулятор дати наступної оплати послуг</p>
+        </div>
+
+        <form id="paymentForm">
+            <!-- Поточна сума на рахунку -->
+            <div class="form-group">
+                <label for="currentBalance">Поточна сума на рахунку (грн)</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">💰</span>
+                    <input 
+                        type="number" 
+                        id="currentBalance" 
+                        name="currentBalance" 
+                        placeholder="Введіть суму на рахунку"
+                        min="0"
+                        step="0.01"
+                        required
+                    >
+                </div>
+                <p class="hint">Введіть поточний залишок коштів на вашому рахунку</p>
+            </div>
+
+            <!-- Поточна дата -->
+            <div class="form-group">
+                <label for="currentDate">Поточна дата</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">📅</span>
+                    <input 
+                        type="date" 
+                        id="currentDate" 
+                        name="currentDate"
+                        required
+                    >
+                </div>
+                <p class="hint">За замовчуванням використовується сьогоднішня дата</p>
+            </div>
+
+            <!-- Місячний тариф -->
+            <div class="form-group">
+                <label for="monthlyTariff">Місячний тариф (грн)</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">💵</span>
+                    <input 
+                        type="number" 
+                        id="monthlyTariff" 
+                        name="monthlyTariff" 
+                        placeholder="Введіть місячний тариф"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+                <p class="hint">Сума, яка списується щомісяця за послугу</p>
+            </div>
+
+            <!-- День списання -->
+            <div class="form-group">
+                <label for="deductionDay">День списання тарифу</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">📆</span>
+                    <select id="deductionDay" name="deductionDay" required>
+                        <option value="last">Останній день місяця</option>
+                        <option value="1">1 число місяця</option>
+                        <option value="5">5 число місяця</option>
+                        <option value="10">10 число місяця</option>
+                        <option value="15">15 число місяця</option>
+                        <option value="20">20 число місяця</option>
+                        <option value="25">25 число місяця</option>
+                    </select>
+                </div>
+                <p class="hint">Оберіть день, коли списується місячний тариф</p>
+            </div>
+
+            <button type="submit" class="calculate-btn">🔍 Розрахувати дату платежу</button>
+        </form>
+
+        <!-- Результат -->
+        <div id="resultContainer" class="result-container">
+            <div class="result-icon">✅</div>
+            <div class="result-title">Необхідно поповнити рахунок до:</div>
+            <div class="result-date" id="resultDate"></div>
+            <div class="result-details">
+                <div class="detail-row">
+                    <span class="detail-label">Поточний баланс:</span>
+                    <span class="detail-value" id="detailBalance"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Місячний тариф:</span>
+                    <span class="detail-value" id="detailTariff"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Кількість місяців:</span>
+                    <span class="detail-value" id="detailMonths"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Мін. сума поповнення:</span>
+                    <span class="detail-value" id="detailMinAmount"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Помилка -->
+        <div id="errorContainer" class="error-container">
+            <span class="error-icon">⚠️</span>
+            <span class="error-message" id="errorMessage"></span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
